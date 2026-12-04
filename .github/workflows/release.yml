@@ -18,6 +18,8 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      pending: ${{ steps.sign.outputs.pending }}
     steps:
       # Actions are pinned to the commit behind a release tag, so a moved or
       # compromised tag cannot change what runs with this repo's secrets.
@@ -89,3 +91,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/publish-site.sh "$VERSION" "$(ls web-ext-artifacts/*.xpi | head -n1)"
+
+  # GitHub disables scheduled workflows after 60 days without repository
+  # activity, and a disabled workflow stays off until someone enables it. When
+  # AMO is still reviewing, the hourly "Publish approved version" workflow must
+  # be on to finish the release, so turn it back on here. A separate job keeps
+  # actions: write away from the job that holds the AMO signing secrets.
+  enable-fallback:
+    needs: release
+    if: needs.release.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write   # enable the Publish approved version workflow
+    steps:
+      - name: Enable the Publish approved version workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable publish-approved.yml --repo "$GITHUB_REPOSITORY"

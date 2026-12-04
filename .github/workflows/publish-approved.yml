@@ -9,8 +9,9 @@ name: Publish approved version
 # Can also be started by hand (Actions → Publish approved version → Run workflow).
 # Entering a version there only checks and test-downloads that version from
 # AMO (credentials, API and hash check) without publishing anything.
-# Note: GitHub pauses scheduled workflows after 60 days without repository
-# activity; re-enable it on the Actions page if that happens.
+# Note: GitHub disables scheduled workflows after 60 days without repository
+# activity. That is harmless between releases: when AMO holds a new version
+# for review, the Release workflow enables this one again.
 
 on:
   schedule:
