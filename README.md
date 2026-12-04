@@ -263,7 +263,12 @@ sent once, when it closes, like any other response (without the stream fields).
 - Captured data passes through unchanged — the watched pages keep working normally. The
   WebSocket hook is fully fail-safe: if wrapping ever throws, the page keeps its native
   `WebSocket` and only capture is lost.
-- Requests made by service workers are not attributable to a tab and are not captured.
+- Requests made by workers (dedicated, shared and service workers) carry no tab, so Tarara
+  cannot tell which page started them. While monitoring runs, such a request is captured for
+  the first running entry whose URL patterns match it, **from any tab in the browser**,
+  including tabs you opened yourself; an empty patterns field matches all of them. Use specific
+  patterns when other sites are open in the same Firefox. Tarara's own deliveries to the API
+  endpoint are never captured.
 - **Scroll to end** is injected only into Tarara's own watched tabs (never other tabs open on the
   same site) and re-runs after every reload. It drives its own in-page loop and behaves the same
   whether the tab is visible or hidden, so the page is scrolled all the way through and all its

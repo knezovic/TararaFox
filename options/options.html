@@ -72,6 +72,14 @@
         in the URL and case-insensitive (e.g. <code>re:https://.*\.example\.com/api/.*</code>);
         an invalid <code>re:</code> pattern matches nothing.
       </p>
+      <p class="hint warning">
+        <strong>Patterns also apply to the whole browser.</strong> Requests made by a page's
+        background workers do not belong to any tab, so Tarara cannot tell which page started them.
+        While monitoring runs, such a request from <em>any</em> tab (including your own tabs, e.g.
+        mail) is captured when it matches an entry's patterns, and an empty patterns field matches
+        all of them. Use specific patterns, such as <code>https://example.com/api/*</code>, when
+        other sites are open in this Firefox.
+      </p>
       <p class="hint">
         Select <strong>WebSocket</strong> to also capture <strong>incoming</strong> WebSocket
         messages for the tab. Outgoing frames are intentionally left untouched so the page's live

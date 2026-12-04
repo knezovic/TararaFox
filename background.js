@@ -281,6 +281,9 @@ browser.tabs.onRemoved.addListener((tabId) => {
  * requests under the page, but webRequest only sees them as orphans.
  */
 function resolveRow(details) {
+  // Tarara's own deliveries to the API endpoint also arrive with tabId -1.
+  // Capturing them would feed each delivery back into the queue, forever.
+  if (isOwnRequest(details)) return null;
   const tracked = state.trackedTabs.get(details.tabId);
   if (tracked) {
     return TararaMatching.urlMatches(details.url, tracked.patterns) ? tracked : null;
@@ -293,6 +296,15 @@ function resolveRow(details) {
     );
   }
   return null;
+}
+
+const OWN_ORIGIN = browser.runtime.getURL("");
+
+function isOwnRequest(details) {
+  return (
+    String(details.originUrl || "").startsWith(OWN_ORIGIN) ||
+    String(details.documentUrl || "").startsWith(OWN_ORIGIN)
+  );
 }
 
 function onHeadersReceived(details) {

@@ -121,6 +121,13 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
+.hint.warning {
+  padding: 6px 10px;
+  border-left: 3px solid #b45309;
+  background: #fffbeb;
+  color: var(--text);
+}
+
 code {
   background: #eef1f4;
   padding: 1px 4px;
